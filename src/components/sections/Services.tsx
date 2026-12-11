@@ -1,4 +1,3 @@
-
 import {
   BriefcaseBusiness,
   Megaphone,
@@ -19,6 +18,7 @@ const services = [
       "Planeamento estratégico",
       "Organização e desenvolvimento",
     ],
+    href: "/servicos/consultoria-estrategica",
   },
   {
     number: "02",
@@ -31,6 +31,7 @@ const services = [
       "Gestão de comunicação",
       "Campanhas publicitárias",
     ],
+    href: "/servicos/marketing-publicidade",
   },
   {
     number: "03",
@@ -43,6 +44,7 @@ const services = [
       "Campanhas Google Ads",
       "Monitorização e optimização",
     ],
+    href: "/servicos/trafego-pago",
   },
 ];
 
@@ -108,7 +110,7 @@ export default function Services() {
               </ul>
 
               <a
-                href="#contactos"
+                href={service.href}
                 className="service-link"
               >
                 Conhecer serviço
