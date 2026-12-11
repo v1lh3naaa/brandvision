@@ -1,19 +1,20 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const configuredOrigins = (
+  process.env.BRANDVISION_ALLOWED_ORIGINS || ""
+)
+  .split(",")
+  .map((value) => value.trim().replace(/\/$/, ""))
+  .filter(Boolean);
 
 const allowedOrigins = [
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   "https://brandvision-five.vercel.app",
-  ...(process.env.BRANDVISION_ALLOWED_ORIGINS || "")
-    .split(",")
-    .map((value) => value.trim().replace(/\/$/, ""))
-    .filter(Boolean),
+  ...configuredOrigins,
 ];
 
 function isAllowedOrigin(request: NextRequest): boolean {
@@ -289,8 +290,9 @@ export async function POST(request: NextRequest) {
   }
 
   const contactEmail = process.env.CONTACT_EMAIL;
+  const resendApiKey = process.env.RESEND_API_KEY;
 
-  if (!process.env.RESEND_API_KEY || !contactEmail) {
+  if (!resendApiKey || !contactEmail) {
     console.error("Configuração de email incompleta.");
 
     return NextResponse.json(
@@ -298,6 +300,9 @@ export async function POST(request: NextRequest) {
       { status: 503 }
     );
   }
+
+  // Inicializar o Resend apenas durante a execução do pedido.
+  const resend = new Resend(resendApiKey);
 
   const safeName = escapeHtml(name);
   const safeCompany = escapeHtml(company);
